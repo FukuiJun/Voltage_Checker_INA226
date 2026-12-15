@@ -33,6 +33,12 @@ jobs:
         run: pyinstaller --noconfirm --clean INA226_BatteryChecker.spec
       - name: Check exe icon
         run: python tools/check_exe_icon.py dist/INA226_BatteryChecker/INA226_BatteryChecker.exe assets/app_icon.ico
+      - name: Check firmware in dist
+        shell: pwsh
+        run: |
+          foreach ($f in "firmware/ina226_logger/ina226_logger.ino", "firmware/README.txt") {
+            if (-not (Test-Path "dist/INA226_BatteryChecker/$f")) { Write-Error "$f が配布フォルダにありません"; exit 1 }
+          }
       - name: Zip
         shell: pwsh
         run: |

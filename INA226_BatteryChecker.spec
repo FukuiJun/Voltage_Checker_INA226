@@ -1,5 +1,6 @@
 # PyInstaller 設定（フォルダ配布）。build.bat から使う。
 # -*- mode: python ; coding: utf-8 -*-
+import os
 
 a = Analysis(
     ["run_checker.py"],
@@ -48,3 +49,13 @@ coll = COLLECT(
     upx=False,
     name="INA226_BatteryChecker",
 )
+
+# Arduino に書き込むスケッチを、配布フォルダ（zip）にも入れる。
+# Arduino IDE はフォルダ名＝スケッチ名で開くので、firmware\ina226_logger\ina226_logger.ino の形のまま置く。
+import shutil  # noqa: E402
+
+_fw_dst = os.path.join(DISTPATH, "INA226_BatteryChecker", "firmware")
+shutil.rmtree(_fw_dst, ignore_errors=True)
+os.makedirs(os.path.join(_fw_dst, "ina226_logger"))
+shutil.copy2(os.path.join(SPECPATH, "firmware", "ina226_logger", "ina226_logger.ino"), os.path.join(_fw_dst, "ina226_logger"))
+shutil.copy2(os.path.join(SPECPATH, "firmware", "README.txt"), _fw_dst)

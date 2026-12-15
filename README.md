@@ -78,7 +78,8 @@ INA226_Monitor と同じです。
 
 ## Arduino スケッチの書き込み
 
-`firmware/ina226_logger/ina226_logger.ino` を Arduino IDE で開き、ボード（Arduino Uno / Nano）とポートを選んで書き込みます。
+`firmware/ina226_logger/ina226_logger.ino` を Arduino IDE で開き、ボード（Arduino Uno / Nano、UNO R4 Minima / WiFi）とポートを選んで書き込みます。
+配布の zip にも同じものが入っています（展開したフォルダの `firmware\ina226_logger\ina226_logger.ino`。書き込み方は `firmware\README.txt`）。
 INA226_Monitor v1.2.1 と同じスケッチなので、書き込み済みならそのままで使えます。
 起動時に `# ina226_logger fw=2` と名乗り、アプリが送る `INTERVAL 40` で送信周期を 40 ms にします。
 古いスケッチ（周期変更に未対応）でも、50 ms 周期のまま記録できます（5 回で約 0.25 秒）。
