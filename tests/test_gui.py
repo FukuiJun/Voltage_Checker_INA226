@@ -68,6 +68,7 @@ def make_window(qapp, tmp_path):
 
         w._ask_export = ask_export
         w.settings.sound = False
+        w.settings.continuous_default = False  # 手動記録のテストが多いので、既定ではオフにしておく
         w.show()
         created.append(w)
         return w
@@ -578,7 +579,7 @@ def test_number_inputs_are_not_collapsed(qapp):
     for spin in (s.threshold_spin, s.stable_spin, d.start_spin):
         assert spin.lineEdit().width() > spin.width() * 0.6, (spin, spin.lineEdit().geometry())
         assert spin.lineEdit().isVisible()
-    assert s.threshold_spin.text() == "0.50 V" and s.stable_spin.text() == "5.0 mV"
+    assert s.threshold_spin.text() == "2.00 V" and s.stable_spin.text() == "5.0 mV"
     s.threshold_spin.lineEdit().selectAll()
     QTest.keyClicks(s.threshold_spin.lineEdit(), "0.8")
     assert s.threshold_spin.value() == pytest.approx(0.8)
@@ -736,6 +737,44 @@ def test_continuous_mode_waits_for_removal(make_window, qapp):
     wait(qapp, 1.5)
     assert len(w.book) == 1
     assert "バッテリを外してください" in w.msg_label.text()
+
+
+def test_continuous_mode_on_by_default(make_window, qapp, tmp_path):
+    """既定の設定では、接続してロットを始めると連続測定モードがオンになる。"""
+    from battery_checker.gui.main_window import CONTINUOUS_TEXT
+    from battery_checker.settings import Settings
+
+    assert Settings().continuous_default is True
+    w = make_window(speed=5.0)
+    w.settings.continuous_default = True
+    assert not w.continuous  # 起動直後（未接続）はオフ
+    connect(w, qapp, "MOCK3")
+    assert not w.continuous  # ロットがまだない
+    w.start_lot(LOT)
+    assert w.continuous and w.continuous_button.isChecked() and w.record_button.text() == CONTINUOUS_TEXT
+    assert wait_until(qapp, lambda: len(w.book) == 1, 5.0)  # キーを押さずに記録
+    # 手動でオフにしたら、そのロットの間はオフのまま
+    w.continuous_button.click()
+    assert not w.continuous
+    # 切断して接続し直すと、またオン
+    w.disconnect_port()
+    connect(w, qapp, "MOCK3")
+    assert w.continuous
+
+
+def test_continuous_default_can_be_turned_off(make_window, qapp):
+    from battery_checker.gui.dialogs import SettingsDialog
+
+    w = make_window(speed=5.0)
+    w.settings.continuous_default = True
+    dlg = SettingsDialog(w, w.settings)
+    assert dlg.continuous_check.isChecked()
+    dlg.continuous_check.setChecked(False)
+    dlg.apply_to(w.settings)
+    assert w.settings.continuous_default is False
+    connect(w, qapp, "MOCK3")
+    w.start_lot(LOT)
+    assert not w.continuous
 
 
 def test_continuous_mode_off_on_disconnect(make_window, qapp):

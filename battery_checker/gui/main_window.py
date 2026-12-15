@@ -591,6 +591,7 @@ class MainWindow(QMainWindow):
         self.settings.last_port = device
         self.settings.save(self.paths.settings_file)
         self.set_message(f"{device} に接続しました")
+        self._auto_continuous()
         self._update_display(force=True)
         return True
 
@@ -752,6 +753,15 @@ class MainWindow(QMainWindow):
         else:
             self.set_message("連続測定モードを終わりました")
         self._update_buttons()
+
+    def _auto_continuous(self) -> None:
+        """「連続測定モードを最初からオン」の設定なら、接続中でロットがあるときにオンにする。
+
+        接続・ロットの開始・再開のときに呼ぶ。途中で手動でオフにしたら、次の接続かロットまではオフのまま。
+        """
+        if self.settings.continuous_default and self.reader is not None and self.lot is not None and not self.busy:
+            self.continuous = True
+            self._update_buttons()
 
     def _show_continuous_hint(self) -> None:
         """連続測定モードで、次にすることをステータス欄に出す。"""
@@ -984,6 +994,7 @@ class MainWindow(QMainWindow):
         s.save(self.paths.settings_file)
         self._open_lot(info, book, wf)
         self.set_message(f"ロット {info.lot_name} を始めました")
+        self._auto_continuous()
         return True
 
     def _open_lot(self, info: LotInfo, book: RecordBook, wf: WorkFile) -> None:
@@ -1199,6 +1210,7 @@ class MainWindow(QMainWindow):
             self._info(msg + "\n" + "\n".join(notes))
         else:
             self.set_message(msg)
+        self._auto_continuous()
         return True
 
     # ================================================================ 設定

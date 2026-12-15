@@ -10,7 +10,9 @@ from pathlib import Path
 log = logging.getLogger(__name__)
 
 
-DEFAULT_CONNECT_THRESHOLD_V = 0.5  # 接続判定電圧（仕様 Q-03）
+DEFAULT_CONNECT_THRESHOLD_V = 2.0  # 接続判定電圧（仕様 Q-03。v0.1.8 で 0.5 V から変更）
+OLD_DEFAULT_CONNECT_THRESHOLD_V = 0.5
+SETTINGS_VERSION = 2  # 2：接続判定電圧の既定を 2.0 V にした
 DEFAULT_STABLE_WIDTH_MV = 5.0  # 安定幅（仕様 Q-04）
 
 
@@ -29,6 +31,8 @@ class Settings:
     confirm_duplicate: bool = True
     confirm_ng: bool = True  # NG のときに「記録する／もう一度測定」を聞く
     sound: bool = True
+    settings_version: int = SETTINGS_VERSION
+    continuous_default: bool = True  # 接続していてロットがあれば、連続測定モードを最初からオンにする
 
     @classmethod
     def load(cls, path: Path) -> "Settings":
@@ -50,6 +54,10 @@ class Settings:
                 value = float(value)
             if type(value) is type(default):
                 setattr(s, f.name, value)
+        if raw.get("settings_version", 1) < 2 and s.connect_threshold_V == OLD_DEFAULT_CONNECT_THRESHOLD_V:
+            # 前の版の既定値のままなら、新しい既定値にする（自分で変えた値はそのまま）
+            s.connect_threshold_V = DEFAULT_CONNECT_THRESHOLD_V
+        s.settings_version = SETTINGS_VERSION
         return s
 
     def save(self, path: Path) -> None:

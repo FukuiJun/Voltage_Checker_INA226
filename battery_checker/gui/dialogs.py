@@ -461,6 +461,9 @@ class SettingsDialog(QDialog):
         self.ng_check.setChecked(settings.confirm_ng)
         self.sound_check = QCheckBox("記録したときに音を鳴らす（OK と NG で違う音）")
         self.sound_check.setChecked(settings.sound)
+        self.continuous_check = QCheckBox("連続測定モードを最初からオンにする（接続してロットを始めたとき）")
+        self.continuous_check.setChecked(settings.continuous_default)
+        lay.addWidget(self.continuous_check)
         lay.addWidget(self.duplicate_check)
         lay.addWidget(self.ng_check)
         lay.addWidget(self.sound_check)
@@ -478,6 +481,7 @@ class SettingsDialog(QDialog):
         s.confirm_duplicate = self.duplicate_check.isChecked()
         s.confirm_ng = self.ng_check.isChecked()
         s.sound = self.sound_check.isChecked()
+        s.continuous_default = self.continuous_check.isChecked()
 
 
 class ExportDialog(QDialog):
